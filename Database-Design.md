@@ -2,117 +2,210 @@
 
 ## 1. Overview
 
-Qaryati uses **PostgreSQL** as its relational database management system.
+Qaryati uses PostgreSQL as its relational database management system.
 
-The database stores and organizes information about Palestinian villages and their related geographic, demographic, historical, economic, and heritage data.
+Entity Framework Core is used as the Object-Relational Mapper (ORM), with Npgsql as the PostgreSQL database provider.
 
-Entity Framework Core is used for database access and schema management.
+The database stores information related to Palestinian villages, including geographic, demographic, historical, economic, cultural, and administrative data.
 
-## 2. Main Data Areas
+The main database context is:
 
-The database is organized around several main areas of information.
+`QaryatiDbContext`
 
-| Data Area | Description |
+Located in:
+
+`src/Qaryati.Infrastructure/Persistence/QaryatiDbContext.cs`
+
+## 2. Database Environments
+
+Qaryati uses separate database environments for development, testing, and production.
+
+| Environment | Database | Purpose |
+|---|---|---|
+| Local Development | PostgreSQL | Local development and debugging. |
+| Docker Development | PostgreSQL 17 | Containerized local development. |
+| Production | Neon PostgreSQL | Persistent production data. |
+| Automated Tests | Test-specific configuration and fixtures | Isolated testing. |
+
+The production database is hosted on Neon and connected to the deployed application on MonsterASP.NET.
+
+**Important:** Local development and automated tests should not modify production data.
+
+## 3. Main Data Domains
+
+The database supports the following functional areas.
+
+| Data Domain | Description |
 |---|---|
-| Village Management | Core information about villages. |
-| Geographic Information | Village locations and geographic data. |
+| Villages | Core village information, descriptions, and governorates. |
 | Village Names | Official and alternative village names. |
-| Village Relationships | Relationships between villages. |
-| Population | Population records and demographic information. |
-| Economic Activities | Economic activities associated with villages. |
-| Public Facilities | Facilities and services available in villages. |
-| Historical Events | Historical events associated with villages. |
-| Heritage | Heritage sites and related information. |
-| Information Sources | Sources used to document village information. |
+| Geographic Locations | Geographic coordinates and location information. |
 | Village Images | Images associated with villages. |
+| Village Relationships | Relationships between villages. |
+| Historical Events | Historical records and events. |
+| Heritage | Heritage sites and preservation-related information. |
+| Population | Population records and demographic information. |
+| Public Facilities | Public facilities associated with villages. |
+| Economic Activities | Economic activities associated with villages. |
+| Information Sources | Sources used to document village information. |
+| Identity | Application users, roles, and authentication-related records. |
+| Background Jobs | Persistent records for asynchronous application operations. |
 
-## 3. Entity Relationships
+These domains represent the main persisted areas of the application. Exact table names and relationships are defined by the EF Core model and migrations.
 
-The village is the central concept in the database.
+## 4. Entity Framework Core
 
-Several types of information are associated with individual villages, allowing the system to retrieve and analyze data from different perspectives.
+Entity Framework Core manages database persistence and schema evolution.
 
-The following diagram illustrates the conceptual organization of the data. It is not intended to represent every database column or exact foreign-key constraint.
+The Infrastructure project contains the persistence implementation.
 
-```mermaid
-erDiagram
-    VILLAGE ||--o{ VILLAGE_NAME : has
-    VILLAGE ||--o{ VILLAGE_LOCATION : has
-    VILLAGE ||--o{ POPULATION_RECORD : has
-    VILLAGE ||--o{ ECONOMIC_ACTIVITY : has
-    VILLAGE ||--o{ PUBLIC_FACILITY : has
-    VILLAGE ||--o{ HISTORICAL_EVENT : has
-    VILLAGE ||--o{ VILLAGE_IMAGE : has
-    VILLAGE ||--o{ VILLAGE_RELATIONSHIP : participates
-    VILLAGE ||--o{ HERITAGE_SITE : contains
+Main components:
+
+- `QaryatiDbContext`
+- Entity configurations
+- Repository implementations
+- EF Core migrations
+- PostgreSQL integration through Npgsql
+
+The Application layer uses the relevant application abstractions to work with persisted data without directly managing database connections.
+
+## 5. Database Migrations
+
+Qaryati uses Entity Framework Core migrations to track and apply database schema changes.
+
+The migrations are maintained in:
+
+`src/Qaryati.Infrastructure/Persistence/Migrations/`
+
+### Important Migrations
+
+| Migration | Purpose |
+|---|---|
+| `20261026073818_InitialCreate` | Initial database schema. |
+| `20261026074633_AddUniqueVillageSlug` | Adds unique village slug configuration. |
+| `20261027143605_AddIdentity` | Adds Identity-related database structures. |
+| `20261028121141_FixVillageNameSource` | Fixes the village name/source relationship. |
+| `20261028185704_AddVillageImages` | Adds village image support. |
+| `20261113161049_AddHistoricalEventSource` | Adds historical event source support. |
+| `20261125072930_ConfigureVillageRelationships` | Configures village relationships. |
+| `20261202065704_AddGovernorateAnalyticsViews` | Adds governorate analytics materialized views. |
+| `20261204105727_AddBackgroundJobs` | Adds persistent background-job storage, constraints, and indexes. |
+
+This list documents the migrations identified in the repository README. Always inspect the actual migration directory and target database history before applying changes.
+
+## 6. Materialized Views
+
+Qaryati uses PostgreSQL materialized views to support governorate-level analytics.
+
+The analytics migration introduces:
+
+- `governorate_analytics`
+- `governorate_facility_distribution`
+
+These views store the results of analytical queries and use unique indexes.
+
+Materialized views require refresh operations when their underlying data changes.
+
+The application includes a governorate analytics background-job handler to support this processing.
+
+## 7. Background Jobs Database
+
+Qaryati includes persistent background-job functionality.
+
+The `BackgroundJobs` table stores information required to manage asynchronous operations.
+
+Its stored information includes:
+
+- Job metadata.
+- Job payload.
+- Execution status.
+- Progress information.
+- Retry counts.
+- Lease tracking.
+- Completion information.
+- Owner and idempotency-key information.
+
+Database constraints and indexes support job management and processing.
+
+The background worker uses PostgreSQL to retrieve and process eligible jobs while maintaining their execution state.
+
+## 8. Database Migration Commands
+
+The following commands are useful when working with the database.
+
+### List migrations
+
+```bash
+dotnet ef migrations list \
+  --project src/Qaryati.Infrastructure \
+  --startup-project src/Qaryati.Api
 ```
 
-## 4. Data Organization
+### Check pending model changes
 
-### 4.1 Village Information
+```bash
+dotnet ef migrations has-pending-model-changes \
+  --project src/Qaryati.Infrastructure \
+  --startup-project src/Qaryati.Api
+```
 
-The village is the central record around which most of the system's information is organized.
+### Generate an idempotent SQL script
 
-The system supports additional information associated with villages, including names, locations, images, and relationships.
+```bash
+dotnet ef migrations script --idempotent \
+  --project src/Qaryati.Infrastructure \
+  --startup-project src/Qaryati.Api \
+  --output migrations.sql
+```
 
-### 4.2 Geographic Data
+### Apply migrations
 
-Geographic information supports location-based features and geographic analysis.
+```bash
+dotnet ef database update \
+  --project src/Qaryati.Infrastructure \
+  --startup-project src/Qaryati.Api
+```
 
-It is used by functionality such as:
+Always verify the configured connection string before applying migrations.
 
-- Village geographic search.
-- Geographic clustering.
-- Geographic anomaly detection.
-- Route and relationship analysis.
+## 9. Production Database Safety
 
-### 4.3 Population Data
+The production database contains persistent application data.
 
-Population records provide demographic information associated with villages.
+Before applying production schema changes:
 
-This data supports population-related functionality, including:
+1. Verify the target database connection.
+2. Back up or create an appropriate Neon database branch.
+3. Inspect pending migrations.
+4. Review the generated SQL script.
+5. Confirm that the changes are compatible with existing data.
+6. Apply the changes through the approved deployment procedure.
+7. Verify the resulting schema and application behavior.
 
-- Population analytics.
-- Population density.
-- Population forecasting.
+Never reset production migration history or delete migration records without understanding their relationship to the actual database schema.
 
-### 4.4 Historical and Heritage Data
+Production credentials and connection strings must never be committed to GitHub.
 
-Historical events and heritage information help document the historical and cultural background of villages.
+## 10. Data Integrity
 
-### 4.5 Economic and Public Service Data
+The database uses relational structures and constraints to help maintain data consistency.
 
-Economic activities and public facilities provide additional information about the economic and service-related characteristics of villages.
+Depending on the entity and migration configuration, these include:
 
-## 5. Database Technology
+- Primary keys.
+- Foreign keys.
+- Unique constraints.
+- Indexes.
+- Relationship configurations.
 
-| Component | Technology |
-|---|---|
-| Database Management System | PostgreSQL |
-| Object-Relational Mapping | Entity Framework Core |
-| Schema Management | EF Core Migrations |
-| Database Access | Infrastructure Layer |
+EF Core migrations provide a version-controlled way to evolve the database schema alongside application development.
 
-## 6. Database Migrations
+## 11. Related Documentation
 
-Qaryati uses Entity Framework Core migrations to manage database schema changes.
-
-Migrations provide a versioned history of database structure updates.
-
-When the database model changes, a migration can be created and applied to update the database schema.
-
-Developers should apply migrations to their intended development database and avoid applying experimental migrations to shared or production databases without coordination.
-
-## 7. Data Integrity
-
-The relational database model helps maintain consistency between related records.
-
-Entity relationships and database constraints are used where defined by the implementation to protect data integrity.
-
-## 8. Related Documentation
-
-- [[Home](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/Home)](Home)
-- [[Project Overview](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/Project-Overview)](Project-Overview)
-- [[System Architecture](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/System-Architecture)](System-Architecture)
-- [[API Reference](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/API-Reference)](API-Reference)
-- [[Installation & Setup](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/Installation-and-Setup)](Installation-and-Setup)
+- [[Home](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/Database-Design/Home)](Home)
+- [[Project Overview](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/Database-Design/Project-Overview)](Project-Overview)
+- [[System Architecture](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/Database-Design/System-Architecture)](System-Architecture)
+- [[API Reference](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/Database-Design/API-Reference)](API-Reference)
+- [[Installation & Setup](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/Database-Design/Installation-and-Setup)](Installation-and-Setup)
+- [[Testing & CI/CD](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/Database-Design/Testing-and-CI-CD)](Testing-and-CI-CD)
+- [[Deployment & Hosting](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/Database-Design/Deployment-and-Hosting)](Deployment-and-Hosting)
