@@ -1,147 +1,267 @@
-# Contributing to Qaryati
+# Contributing
 
 ## 1. Overview
 
-Contributions to Qaryati are welcome.
+Contributions to Qaryati are welcome. The project follows a collaborative development workflow designed to maintain code quality, consistency, and architectural integrity.
 
-This guide describes the recommended workflow for developers who want to contribute to the project, fix issues, improve existing functionality, or introduce new features.
+Contributors are encouraged to participate in:
 
-All contributions should maintain the project's architecture, coding standards, and existing functionality.
+- Implementing new features.
+- Fixing bugs and resolving issues.
+- Improving existing services and API endpoints.
+- Enhancing geographical and analytical functionality.
+- Writing and improving automated tests.
+- Updating technical documentation.
 
-## 2. Getting Started
+## 2. Repository
 
-Before contributing, developers should:
+The source code is maintained in the following GitHub repository:
 
-1. Read the [[Project Overview](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/Project-Overview)](Project-Overview).
-2. Review the [[System Architecture](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/System-Architecture)](System-Architecture).
-3. Follow the [[Installation & Setup](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/Installation-and-Setup)](Installation-and-Setup) guide.
-4. Understand the relevant modules before modifying them.
+[[ADVANCED-SOFTWARE](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE)](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE)
 
-## 3. Development Workflow
+The main application is located in the `Qaryati/` directory.
 
-A recommended contribution workflow is:
+## 3. Development Prerequisites
 
-1. Start from the latest version of the target development branch.
-2. Create a dedicated feature or fix branch.
-3. Implement the required changes.
-4. Run the solution build.
-5. Execute the automated tests.
-6. Check code formatting.
-7. Commit the changes.
-8. Push the branch to GitHub.
-9. Open a Pull Request for review.
+Before contributing, make sure you have:
 
-## 4. Branch Naming
+- Git.
+- .NET 10 SDK.
+- An IDE or code editor.
+- PostgreSQL for local database development.
+- Docker Desktop and Docker Compose if using the containerized setup.
 
-Use descriptive branch names that communicate the purpose of the changes.
+Refer to [[Installation & Setup](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/Contributing/Installation-&-Setup)](Installation-&-Setup) for environment configuration instructions.
 
-Examples:
+## 4. Getting Started
 
-```text
-feature/add-village-search
-feature/population-analytics
-fix/authentication-validation
-fix/database-migration
-docs/update-api-reference
-```
-
-## 5. Coding Guidelines
-
-Contributors should follow these guidelines:
-
-- Maintain the existing project structure.
-- Keep responsibilities separated between architectural layers.
-- Use meaningful names for classes, methods, and variables.
-- Avoid unnecessary changes to unrelated functionality.
-- Follow the existing coding and formatting conventions.
-- Handle errors and invalid input appropriately.
-- Keep sensitive configuration values outside the source code.
-- Add or update tests when changing application behavior.
-
-## 6. Database Changes
-
-When modifying database entities or their relationships:
-
-- Review the existing entity configuration.
-- Create the appropriate Entity Framework Core migration when required.
-- Verify that the migration matches the intended schema changes.
-- Test database updates in a local development environment.
-- Avoid modifying or applying migrations to shared production data without coordination.
-
-## 7. Testing Before Submission
-
-Before opening a Pull Request, run:
+Clone the repository:
 
 ```bash
-dotnet build Qaryati.slnx --configuration Release
+git clone https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE.git
 ```
 
-Run the automated test suite:
+Navigate to the project directory:
 
 ```bash
-dotnet test Qaryati.slnx --configuration Release
+cd ADVANCED-SOFTWARE/Qaryati
 ```
 
-Verify code formatting:
+Restore dependencies:
+
+```bash
+dotnet restore Qaryati.slnx
+```
+
+Build the solution:
+
+```bash
+dotnet build Qaryati.slnx
+```
+
+Configure the required local settings before running the application.
+
+## 5. Branching Strategy
+
+The project uses Git branches to organize development and protect important code.
+
+The main branches are:
+
+| Branch | Purpose |
+|---|---|
+| `main` | Main stable integration branch |
+| `develop` | Development and feature integration branch |
+
+For new work, create a dedicated branch instead of committing directly to a protected branch.
+
+Recommended branch naming conventions:
+
+| Branch Type | Example |
+|---|---|
+| Feature | `feature/village-search` |
+| Bug Fix | `fix/population-calculation` |
+| Documentation | `docs/update-api-reference` |
+| Refactoring | `refactor/village-service` |
+
+## 6. Development Workflow
+
+Follow this workflow when contributing:
+
+### Step 1: Update Your Local Repository
+
+```bash
+git checkout develop
+git pull origin develop
+```
+
+### Step 2: Create a Branch
+
+```bash
+git checkout -b feature/your-feature-name
+```
+
+Use a descriptive branch name that reflects the intended change.
+
+### Step 3: Implement Your Changes
+
+Make changes within the appropriate project layer.
+
+The solution follows a layered architecture:
+
+- `Qaryati.Api`: HTTP endpoints and API configuration.
+- `Qaryati.Application`: Application services and use cases.
+- `Qaryati.Contracts`: Request and response DTOs.
+- `Qaryati.Domain`: Domain entities and business rules.
+- `Qaryati.Infrastructure`: Database access and external integrations.
+
+Avoid placing business logic directly inside API controllers when it belongs in the Application or Domain layers.
+
+### Step 4: Validate Your Changes
+
+Restore dependencies:
+
+```bash
+dotnet restore Qaryati.slnx
+```
+
+Check code formatting:
 
 ```bash
 dotnet format Qaryati.slnx --verify-no-changes
 ```
 
-Review the results and resolve any issues introduced by the changes.
+Build the solution:
 
-## 8. Commit Guidelines
+```bash
+dotnet build Qaryati.slnx --configuration Release
+```
 
-Write clear and descriptive commit messages.
+Run automated tests:
+
+```bash
+dotnet test Qaryati.slnx --configuration Release
+```
+
+Resolve any relevant failures before submitting your changes.
+
+### Step 5: Commit Your Changes
+
+Use clear and descriptive commit messages.
 
 Examples:
 
 ```text
-feat: add geographic village search
-fix: correct population validation
-test: add migration ordering tests
-docs: update API documentation
-refactor: improve analytics services
+feat: add village search functionality
+fix: correct population growth calculation
+docs: update installation guide
+test: add village service unit tests
+refactor: improve repository implementation
 ```
 
-Each commit should represent a meaningful and understandable change.
+### Step 6: Push Your Branch
 
-## 9. Pull Request Guidelines
+```bash
+git push -u origin feature/your-feature-name
+```
 
-When submitting a Pull Request:
+### Step 7: Open a Pull Request
 
-- Provide a descriptive title.
-- Explain the purpose of the change.
-- Describe the main modifications.
-- Include relevant test information.
-- Mention any database migration requirements.
-- Link related issues when applicable.
-- Ensure the configured CI checks pass.
+Open a Pull Request on GitHub targeting the appropriate integration branch.
 
-Pull Requests should be reviewed before merging according to the repository's collaboration process.
+Include:
 
-## 10. Documentation
+- A clear title.
+- A description of the changes.
+- The reason for the changes.
+- Relevant screenshots or API examples when applicable.
+- Testing performed.
+- Any important configuration or migration notes.
 
-Changes that introduce or modify functionality should include corresponding documentation updates when necessary.
+## 7. Code Quality Guidelines
 
-Relevant documentation may include:
+Contributors should follow these general guidelines:
 
-- API Reference
-- Database Design
-- System Architecture
-- Installation & Setup
+- Maintain the existing layered architecture.
+- Use meaningful names for classes, methods, variables, and properties.
+- Keep methods focused on a clear responsibility.
+- Avoid unnecessary duplication.
+- Use dependency injection for application dependencies.
+- Keep API request and response contracts organized in the Contracts project.
+- Apply validation to incoming requests where appropriate.
+- Handle errors consistently.
+- Avoid committing generated build files and local environment secrets.
 
-## 11. Final Notes
+## 8. Database Changes and Migrations
 
-Contributions should prioritize correctness, maintainability, security, and consistency with the existing Qaryati architecture.
+Database schema changes should be implemented through Entity Framework Core migrations.
 
-Thank you for contributing to Qaryati.
+When introducing a database change:
+
+1. Update the relevant domain or persistence configuration.
+2. Create an appropriate migration.
+3. Review the generated migration.
+4. Verify that the migration works in a local development environment.
+5. Include relevant migration information in the Pull Request.
+
+Never modify production database schemas manually as a substitute for the project's migration workflow.
+
+For more information, see [[Database Design](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/Contributing/Database-Design)](Database-Design).
+
+## 9. Testing Requirements
+
+Changes should be accompanied by appropriate automated tests whenever applicable.
+
+The solution contains five test projects:
+
+- `Qaryati.Api.IntegrationTests`
+- `Qaryati.Application.UnitTests`
+- `Qaryati.ArchitectureTests`
+- `Qaryati.Domain.UnitTests`
+- `Qaryati.Infrastructure.IntegrationTests`
+
+Run the complete test suite before submitting a Pull Request:
+
+```bash
+dotnet test Qaryati.slnx --configuration Release
+```
+
+GitHub Actions also performs automated validation through the project's CI workflow.
+
+## 10. Pull Request Review
+
+Pull Requests are part of the project's collaborative development process.
+
+Before merging, contributors should ensure that:
+
+- The changes are relevant to the project.
+- The code follows the existing architecture.
+- Required automated checks pass.
+- Database changes are documented.
+- Documentation is updated when necessary.
+- No passwords, tokens, or private configuration values are included.
+
+The protected `main` branch helps maintain controlled integration of changes.
+
+## 11. Documentation Contributions
+
+Documentation improvements are also valuable contributions.
+
+Contributors can help maintain:
+
+- Project overview and architecture documentation.
+- Database design documentation.
+- API reference documentation.
+- Installation and configuration guides.
+- Testing and CI/CD documentation.
+- Deployment documentation.
+
+Documentation should reflect the actual implementation and current project configuration.
 
 ## 12. Related Documentation
 
-- [[Home](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/Home)](Home)
-- [[Project Overview](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/Project-Overview)](Project-Overview)
-- [[System Architecture](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/System-Architecture)](System-Architecture)
-- [[Installation & Setup](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/Installation-and-Setup)](Installation-and-Setup)
-- [[Testing & CI/CD](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/Testing-and-CI-CD)](Testing-and-CI-CD)
-- [[API Reference](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/API-Reference)](API-Reference)
+- [[Project Overview](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/Contributing/Project-Overview)](Project-Overview)
+- [[System Architecture](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/Contributing/System-Architecture)](System-Architecture)
+- [[Installation & Setup](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/Contributing/Installation-&-Setup)](Installation-&-Setup)
+- [[Database Design](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/Contributing/Database-Design)](Database-Design)
+- [[Testing & CI/CD](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/Contributing/Testing-&-CI-CD)](Testing-&-CI-CD)
+- [[Deployment & Hosting](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/Contributing/Deployment-&-Hosting)](Deployment-&-Hosting)
