@@ -2,129 +2,221 @@
 
 ## 1. Overview
 
-Qaryati is organized into four main .NET projects, each responsible for a specific part of the application:
+Qaryati is built using a layered architecture with five main .NET projects.
 
-- **Qaryati.Api**
-- **Qaryati.Application**
-- **Qaryati.Domain**
-- **Qaryati.Infrastructure**
+Each project has a defined responsibility, separating HTTP communication, application logic, API contracts, domain models, and infrastructure concerns.
 
-This separation helps organize the codebase, isolate responsibilities, and make the system easier to maintain and extend.
+The solution consists of:
+
+1. `Qaryati.Api`
+2. `Qaryati.Application`
+3. `Qaryati.Contracts`
+4. `Qaryati.Domain`
+5. `Qaryati.Infrastructure`
+
+This structure improves maintainability, testability, and separation of concerns.
 
 ## 2. Architectural Layers
 
 ### 2.1 API Layer — `Qaryati.Api`
 
-The API layer is the entry point for external clients.
+The API project is the entry point for external clients.
 
 Its responsibilities include:
 
 - Exposing RESTful HTTP endpoints.
-- Receiving and processing HTTP requests.
-- Handling request and response models.
-- Applying authentication and authorization requirements.
-- Returning appropriate HTTP responses.
+- Handling incoming requests through controllers.
+- Managing HTTP response behavior.
+- Configuring authentication and authorization middleware.
+- Providing Swagger/OpenAPI documentation.
+- Handling application exceptions.
 
-Controllers expose the project's functionality through versioned API routes, such as `/api/v1/villages` and `/api/v1/analytics`.
+Important project components include:
+
+- `Controllers/`
+- `Auth/`
+- `Exceptions/`
+- `Program.cs`
+- `appsettings.json`
 
 ### 2.2 Application Layer — `Qaryati.Application`
 
-The Application layer contains application-level operations and coordinates the execution of use cases.
+The Application project contains application services and coordinates the system's use cases.
 
 Its responsibilities include:
 
-- Organizing application workflows.
-- Coordinating operations between the API and domain functionality.
-- Applying application-level validation and processing.
-- Supporting the implementation of the system's features.
+- Implementing application-level operations.
+- Coordinating services and repositories.
+- Applying application validation.
+- Implementing analytical algorithms and strategies.
+- Handling background-job operations.
+- Supporting data imports and processing.
 
-### 2.3 Domain Layer — `Qaryati.Domain`
+Important functional areas include:
 
-The Domain layer represents the core concepts of the Qaryati system.
+- `Services/`
+- `Validation/`
+- `Jobs/`
+- `Imports/`
+- `VillageGraph/`
+- `Routes/`
+- `Clustering/`
 
-It contains the domain models and business concepts related to Palestinian villages and their associated information.
+### 2.3 Contracts Layer — `Qaryati.Contracts`
 
-Examples of domain concepts include:
+The Contracts project defines the data structures exchanged through the API.
+
+Its responsibilities include:
+
+- Defining request DTOs.
+- Defining response DTOs.
+- Organizing API-facing data contracts.
+- Providing enums used by API operations.
+
+Important directories include:
+
+- `DTO/Requests/`
+- `DTO/Responses/`
+- `Enums/`
+
+Separating contracts from domain entities helps keep the external API representation independent of internal persistence models.
+
+### 2.4 Domain Layer — `Qaryati.Domain`
+
+The Domain project contains the core business concepts and domain models.
+
+It represents the main entities and concepts managed by Qaryati.
+
+Important domain areas include:
 
 - Villages
-- Village locations
-- Village relationships
-- Population records
-- Economic activities
-- Public facilities
-- Historical events
-- Heritage information
+- History
+- Heritage
+- Geography
+- Population
+- Background Jobs
 
-### 2.4 Infrastructure Layer — `Qaryati.Infrastructure`
+The Domain layer provides the foundation for the application's business rules and data model.
 
-The Infrastructure layer handles technical implementations and external dependencies required by the application.
+### 2.5 Infrastructure Layer — `Qaryati.Infrastructure`
+
+The Infrastructure project provides technical implementations and integrations required by the application.
 
 Its responsibilities include:
 
-- Database connectivity and persistence.
-- Entity Framework Core integration.
-- PostgreSQL database operations.
+- PostgreSQL database access.
+- Entity Framework Core persistence.
+- Repository implementations.
+- ASP.NET Core Identity integration.
 - Database migrations.
-- Infrastructure services required by the application.
+- Background-job processing.
+- Google Maps integration.
+
+Important components include:
+
+- `Persistence/`
+- `Repositories/`
+- `Identity/`
+- `Jobs/`
+- `Imports/`
+- `GoogleMaps/`
+- `DependencyInjection.cs`
 
 ## 3. High-Level Architecture
 
-The following diagram illustrates the logical responsibilities and interaction between the main application components.
+The following diagram illustrates the logical responsibilities and request flow across the main projects.
 
 ```mermaid
 flowchart TD
-    Client[External Client]
+    Client[HTTP Client / Apidog / Swagger]
     API[Qaryati.Api]
+    Contracts[Qaryati.Contracts]
     Application[Qaryati.Application]
     Domain[Qaryati.Domain]
     Infrastructure[Qaryati.Infrastructure]
-    Database[(PostgreSQL Database)]
+    Database[(PostgreSQL)]
 
     Client --> API
+    API --> Contracts
     API --> Application
     Application --> Domain
     Application --> Infrastructure
+    Infrastructure --> Domain
     Infrastructure --> Database
 ```
 
-The diagram represents the logical architecture of the system. The exact project references and dependency-injection configuration are defined by the implementation.
+The diagram represents the logical architecture. Actual project references and dependency injection registrations are defined by the solution implementation.
 
 ## 4. Request Processing Flow
 
-A typical API request follows this general sequence:
+A typical request follows this sequence:
 
-1. A client sends an HTTP request to an API endpoint.
-2. The API layer receives the request through the appropriate controller.
-3. Authentication and authorization requirements are evaluated when applicable.
-4. The application layer coordinates the requested operation.
-5. Domain concepts and business rules are used where required.
-6. Infrastructure components perform database operations when persistence is needed.
-7. The result is returned through the API as an HTTP response.
+1. A client sends an HTTP request to a versioned API endpoint.
+2. The API controller receives and processes the request.
+3. Request and response DTOs define the API data contracts.
+4. The Application layer coordinates the requested operation.
+5. Domain entities and business rules are used where required.
+6. Repository abstractions provide access to persisted data.
+7. Infrastructure implementations use Entity Framework Core and Npgsql to communicate with PostgreSQL.
+8. The API returns the appropriate HTTP response.
 
-## 5. Data Persistence
+## 5. Database and Persistence
 
 Qaryati uses PostgreSQL as its relational database.
 
-Entity Framework Core is used to interact with the database and manage schema changes through migrations.
+Entity Framework Core and Npgsql provide database access.
 
-The Infrastructure project contains the database-related implementation, while the other layers work with the application's domain and operations.
+The main database context is:
 
-## 6. Architectural Benefits
+`QaryatiDbContext`
 
-The separation of responsibilities provides several benefits:
+Located at:
 
-- **Maintainability:** Changes can be organized within the relevant project.
-- **Separation of Concerns:** Each layer has a defined responsibility.
-- **Extensibility:** New features can be added without unnecessarily mixing unrelated functionality.
-- **Testability:** Application components can be tested independently where their dependencies allow it.
-- **Organization:** The codebase remains structured as the system grows.
+`src/Qaryati.Infrastructure/Persistence/QaryatiDbContext.cs`
 
-## 7. Related Documentation
+Database schema changes are managed through Entity Framework Core migrations.
 
-- [[Home](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/Home)](Home)
-- [[Project Overview](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/Project-Overview)](Project-Overview)
-- [[Database Design](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/Database-Design)](Database-Design)
-- [[API Reference](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/API-Reference)](API-Reference)
-- [[Authentication & Authorization](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/Authentication-and-Authorization)](Authentication-and-Authorization)
-- [[Installation & Setup](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/Installation-and-Setup)](Installation-and-Setup)
-- [[Testing & CI/CD](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/Testing-and-CI-CD)](Testing-and-CI-CD)
+## 6. Background Processing
+
+Qaryati includes a database-backed background processing system.
+
+Its main components include:
+
+- A hosted background worker.
+- Persistent background-job records in PostgreSQL.
+- Job handlers for supported operations.
+- Job status and progress tracking.
+- Retry and lease management.
+
+The worker processes eligible jobs and stores their execution status and results.
+
+Examples of background operations include bulk imports and governorate analytics processing.
+
+## 7. External Integrations
+
+The Infrastructure layer includes integration with the Google Maps Routes API.
+
+This integration supports driving-route cost calculations when the required API configuration and credentials are available.
+
+The project also uses built-in ASP.NET Core dependency injection to register and connect application services and infrastructure implementations.
+
+## 8. Architectural Benefits
+
+The layered structure provides several benefits:
+
+- **Separation of Concerns:** Each project has a defined responsibility.
+- **Maintainability:** Changes can be organized within the appropriate layer.
+- **Testability:** Components can be tested through dedicated test projects.
+- **Extensibility:** New functionality can be introduced without mixing unrelated responsibilities.
+- **Contract Isolation:** API DTOs are separated from internal domain entities.
+- **Infrastructure Isolation:** Database and external-service implementations are organized separately from application logic.
+
+## 9. Related Documentation
+
+- [[Home](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/System-Architecture/Home)](Home)
+- [[Project Overview](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/System-Architecture/Project-Overview)](Project-Overview)
+- [[Database Design](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/System-Architecture/Database-Design)](Database-Design)
+- [[API Reference](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/System-Architecture/API-Reference)](API-Reference)
+- [[Authentication & Authorization](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/System-Architecture/Authentication-and-Authorization)](Authentication-and-Authorization)
+- [[Testing & CI/CD](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/System-Architecture/Testing-and-CI-CD)](Testing-and-CI-CD)
+- [[Installation & Setup](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/System-Architecture/Installation-and-Setup)](Installation-and-Setup)
