@@ -2,118 +2,217 @@
 
 ## 1. Overview
 
-Qaryati is deployed as a publicly accessible web API.
+Qaryati is deployed as an ASP.NET Core Web API application.
 
-The production application is hosted at:
+The production environment uses:
 
-**Production URL:** http://besho122.runasp.net/
-
-The deployment makes the API accessible over the internet without requiring developers to run the application locally.
-
-## 2. Production Environment
-
-| Item | Details |
+| Component | Hosting / Technology |
 |---|---|
-| Application | Qaryati Web API |
-| Hosting Provider | MonsterASP.NET (RunASP) |
-| Production URL | http://besho122.runasp.net/ |
-| API Base Path | `/api/v1` |
-| Backend Framework | ASP.NET Core / .NET 10 |
-| Database | PostgreSQL |
+| Application Hosting | MonsterASP.NET FreeSite |
+| Backend Framework | ASP.NET Core Web API |
+| Runtime | .NET 10 |
+| Production Database | Neon PostgreSQL |
+| Source Code | GitHub |
+| Database Access | Entity Framework Core with Npgsql |
 
-## 3. Accessing the Deployed Application
+## 2. Production Application
 
-The production application can be accessed through:
+The deployed application is available at:
+
+**Production URL:**
 
 http://besho122.runasp.net/
 
-API endpoints follow the versioned route structure:
+The application exposes its REST API through the `/api/v1` route prefix.
 
-```text
-http://besho122.runasp.net/api/v1
+For example, the village listing endpoint is:
+
+```http
+GET http://besho122.runasp.net/api/v1/villages
 ```
 
-Swagger documentation may also be available at:
+The endpoint provides access to the village listing functionality and retrieves data from the production PostgreSQL database.
 
-http://besho122.runasp.net/swagger
+## 3. Application Hosting
 
-Its availability depends on the application's production configuration.
+The project is hosted using MonsterASP.NET FreeSite.
 
-## 4. Deployment Configuration
+The deployment process uses the hosting provider's Git-based .NET build and publishing workflow.
 
-The production environment requires appropriate configuration for:
+The general deployment process consists of:
 
-- Database connectivity.
-- Application environment settings.
-- Authentication and JWT configuration.
-- Required application secrets.
-- Hosting and runtime compatibility.
+1. Maintaining the application source code in GitHub.
+2. Connecting the hosting environment to the project repository.
+3. Configuring the .NET application build and publishing settings.
+4. Supplying the required production configuration values.
+5. Publishing the application through the hosting environment.
+6. Verifying the deployed API endpoints.
 
-Production configuration values must be maintained securely and must not be committed to the public GitHub repository.
+The deployed application should be tested after each production update.
 
-## 5. Database Connectivity
+## 4. Production Database
 
-Qaryati uses PostgreSQL for persistent data storage.
+Qaryati uses Neon PostgreSQL as its production database provider.
 
-The deployed application must be configured with valid database connection settings.
+The application connects to PostgreSQL through Entity Framework Core and the Npgsql provider.
 
-Database credentials and connection strings should be stored in secure hosting configuration rather than source code.
+The database connection is configured through:
 
-Database migrations should be reviewed and applied carefully when updating the production schema.
+```text
+ConnectionStrings:QaryatiDatabase
+```
 
-## 6. Updating the Deployment
+For production configuration, the connection string must be supplied securely through the hosting environment.
 
-A typical deployment update involves:
+**Important:**
 
-1. Implementing and reviewing the required code changes.
-2. Building the application.
-3. Running automated tests.
-4. Verifying the configured GitHub Actions checks.
-5. Preparing the production deployment.
-6. Applying any required database changes safely.
-7. Publishing the updated application.
-8. Verifying that the deployed API is functioning correctly.
+- Never commit production database credentials to GitHub.
+- Keep production connection strings outside the source code.
+- Do not expose database credentials in logs or documentation.
+- Apply schema changes through the project's EF Core migration workflow.
+- Verify database connectivity after deployment.
 
-The exact deployment procedure depends on the hosting configuration and publishing method used by the project.
+## 5. Production Configuration
 
-## 7. Production Verification
+The production application requires environment-specific configuration.
 
-After deployment, the following checks are recommended:
+Important configuration settings include:
 
-- Confirm that the application URL is reachable.
-- Verify that the API responds to expected requests.
-- Test important public endpoints.
-- Verify authentication and authorization on protected endpoints.
-- Confirm database connectivity.
-- Check application logs for startup or runtime errors.
-- Verify that required features continue to work after deployment.
+| Setting | Purpose |
+|---|---|
+| `ConnectionStrings__QaryatiDatabase` | Production PostgreSQL connection |
+| `Jwt__Key` | JWT signing key |
+| `Jwt__Issuer` | Token issuer |
+| `Jwt__Audience` | Token audience |
+| `Jwt__ExpirationMinutes` | JWT expiration period |
+| `GoogleMaps__ApiKey` | Google Maps API integration |
+| `GoogleMaps__RoutesApiUrl` | Google Maps Routes API endpoint |
+| `Swagger__Enabled` | Controls Swagger availability outside Development |
+| `ASPNETCORE_ENVIRONMENT` | Application environment |
 
-## 8. Security Considerations
+Production secrets must be configured through secure hosting settings rather than committed configuration files.
 
-Production deployment should follow these security practices:
+## 6. Database Migrations in Production
 
-- Never expose database passwords or JWT signing keys.
-- Use HTTPS whenever supported by the hosting environment.
-- Keep production secrets outside the repository.
-- Restrict access to administrative operations.
-- Avoid exposing sensitive application details through error responses.
-- Back up production data before significant database changes.
-- Apply database migrations carefully.
+Qaryati uses Entity Framework Core migrations to manage database schema changes.
 
-## 9. Deployment Limitations and Configuration
+Migration files are maintained in:
 
-The hosting provider, runtime configuration, database location, deployment automation, and publishing procedure should be documented according to the actual production setup.
+```text
+src/Qaryati.Infrastructure/Persistence/Migrations/
+```
 
-The existence of a public application URL does not necessarily mean that deployment is automated through GitHub Actions.
+When deploying a database schema update:
 
-## 10. Related Documentation
+1. Review the migration generated by Entity Framework Core.
+2. Verify the migration against a local development database.
+3. Prepare and review the database update.
+4. Apply the migration to the intended environment.
+5. Verify that the application can access the updated database.
 
-- [[Home](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/Home)](Home)
-- [[Project Overview](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/Project-Overview)](Project-Overview)
-- [[System Architecture](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/System-Architecture)](System-Architecture)
-- [[Database Design](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/Database-Design)](Database-Design)
-- [[API Reference](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/API-Reference)](API-Reference)
-- [[Authentication & Authorization](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/Authentication-and-Authorization)](Authentication-and-Authorization)
-- [[Installation & Setup](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/Installation-and-Setup)](Installation-and-Setup)
-- [[Testing & CI/CD](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/Testing-and-CI-CD)](Testing-and-CI-CD)
-- [[Contributing](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/Contributing)](Contributing)
+Production migrations should be handled carefully because they affect persistent application data.
+
+Avoid destructive schema changes unless their impact has been reviewed and the necessary data-protection measures are in place.
+
+## 7. Production API Verification
+
+The production deployment should be verified using actual HTTP requests.
+
+### Village Listing
+
+Endpoint:
+
+```http
+GET http://besho122.runasp.net/api/v1/villages
+```
+
+The latest documented verification on December 7, 2026, returned:
+
+```text
+HTTP 200 OK
+```
+
+The response contained village data retrieved from PostgreSQL.
+
+The listing response uses a paginated structure containing:
+
+- `items`
+- `page`
+- `pageSize`
+- `totalCount`
+- `totalPages`
+
+The actual records and pagination values depend on the current production database.
+
+## 8. HTTPS and Swagger Availability
+
+The following production checks were recorded during the latest verification on December 7, 2026.
+
+| Check | Observed Result |
+|---|---|
+| HTTP village listing endpoint | `200 OK` |
+| HTTPS connection | TLS handshake failed |
+| Production Swagger JSON | `404 Not Found` |
+| Production Swagger UI | Not available during verification |
+
+These results describe the observed deployment state at the time of testing and may change after hosting configuration updates.
+
+### HTTPS
+
+HTTPS should be configured and verified before transmitting authentication credentials, JWTs, or other sensitive information.
+
+Until HTTPS is confirmed operational, do not send sensitive information over the production HTTP endpoint.
+
+### Swagger
+
+Swagger is integrated into the application through Swashbuckle.
+
+The application supports enabling Swagger outside the Development environment through:
+
+```text
+Swagger:Enabled
+```
+
+However, the production Swagger endpoint was not available during the latest verification.
+
+Its availability must be checked again after the hosting configuration is updated.
+
+## 9. Deployment Verification Checklist
+
+After publishing a new application version, verify the following:
+
+- [ ] Application starts successfully.
+- [ ] Production API responds to HTTP requests.
+- [ ] Database connection succeeds.
+- [ ] Village listing endpoint returns the expected response.
+- [ ] Database migrations are applied successfully when required.
+- [ ] Authentication endpoints behave as expected.
+- [ ] Protected endpoints enforce authorization rules.
+- [ ] HTTPS is operational before transmitting sensitive information.
+- [ ] Swagger availability matches the intended production configuration.
+- [ ] Application logs do not expose sensitive configuration values.
+
+## 10. Local and Production Environments
+
+Qaryati separates local development from production hosting.
+
+| Aspect | Local Development | Production |
+|---|---|---|
+| Application | Local .NET or Docker | MonsterASP.NET FreeSite |
+| Database | Local PostgreSQL or Docker PostgreSQL | Neon PostgreSQL |
+| Configuration | User Secrets or local `.env` | Hosting environment configuration |
+| API URL | `localhost` | `besho122.runasp.net` |
+| Swagger | Available in documented local configurations | Not available during latest verification |
+
+The local environment is intended for development and testing, while the production environment serves the deployed application.
+
+## 11. Related Documentation
+
+- [[Project Overview](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/Deployment%E2%80%90and%E2%80%90Hosting/Project-Overview)](Project-Overview)
+- [[System Architecture](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/Deployment%E2%80%90and%E2%80%90Hosting/System-Architecture)](System-Architecture)
+- [[Database Design](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/Deployment%E2%80%90and%E2%80%90Hosting/Database-Design)](Database-Design)
+- [[API Reference](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/Deployment%E2%80%90and%E2%80%90Hosting/API-Reference)](API-Reference)
+- [[Authentication & Authorization](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/Deployment%E2%80%90and%E2%80%90Hosting/Authentication-&-Authorization)](Authentication-&-Authorization)
+- [[Installation & Setup](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/Deployment%E2%80%90and%E2%80%90Hosting/Installation-&-Setup)](Installation-&-Setup)
+- [[Testing & CI/CD](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/Deployment%E2%80%90and%E2%80%90Hosting/Testing-&-CI-CD)](Testing-&-CI-CD)
+- [[Contributing](https://github.com/ADVANCED-SOFTWARE-122/ADVANCED-SOFTWARE/wiki/Deployment%E2%80%90and%E2%80%90Hosting/Contributing)](Contributing)
